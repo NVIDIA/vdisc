@@ -41,8 +41,6 @@ func main() {
 	undo = zap.RedirectStdLog(logger)
 	defer undo()
 
-	maxprocs.Set(maxprocs.Logger(logger.Sugar().Infof))
-
 	cli := vdisc_cli.CLI{}
 
 	ctx := kong.Parse(&cli,
@@ -61,6 +59,8 @@ func main() {
 	var ll zapcore.Level
 	ll.Set(cli.Globals.LogLevel)
 	logAtomic.SetLevel(ll)
+
+	maxprocs.Set(maxprocs.Logger(logger.Sugar().Infof))
 
 	if err := ctx.Run(&cli.Globals); err != nil {
 		logger.Fatal("run", zap.Error(err))
